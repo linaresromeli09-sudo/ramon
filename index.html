@@ -63,6 +63,7 @@
                 font-size: 22px;
                 font-weight: bold;
                 text-transform: uppercase;
+                text-decoration: none;
                 letter-spacing: 1px;
                 width: 80%;
                 max-width: 450px;
@@ -266,7 +267,7 @@
             </h2>
 
             <!-- Párrafo sobre Análisis y Diseño de Sistemas -->
-            <div class="caja-sombra">
+            <div id="formacion-tecnica" class="caja-sombra">
                 <p>
                     Actualmente me encuentro cursando estudios en Análisis y Diseño de Sistemas. En esta área me formo para comprender, estructurar y desarrollar soluciones tecnológicas eficientes, enfocándome en la lógica de programación, el modelado de requerimientos, la optimización de procesos y el diseño de sistemas de información funcionales e intuitivos.
                 </p>
@@ -280,10 +281,10 @@
 
             <!-- Botones tipo píldora estilizados -->
             <div class="contenedor-botones">
-                <div class="boton-pildora">Análisis y Diseño de Sistemas</div>
-                <div class="boton-pildora">Fútbol</div>
-                <div class="boton-pildora">Voleibol</div>
-                <div class="boton-pildora">Atención al Cliente</div>
+                <a href="#sistemas" class="boton-pildora">Análisis y Diseño de Sistemas</a>
+                <a href="#futbol" class="boton-pildora">Fútbol</a>
+                <a href="#voleibol" class="boton-pildora">Voleibol</a>
+                <a href="#atencion-cliente" class="boton-pildora">Atención al Cliente</a>
             </div>
         </div>
         
@@ -432,6 +433,21 @@
                 }
 
                 if (
+                    texto.includes("formacion") ||
+                    texto.includes("tecnica") ||
+                    texto.includes("estudios") ||
+                    texto.includes("carrera")
+                ) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al apartado Formación Técnica:",
+                        boton: {
+                            texto: "Ir a Formación Técnica →",
+                            href: "#formacion-tecnica"
+                        }
+                    };
+                }
+
+                if (
                     texto.includes("analisis") ||
                     texto.includes("alisis") ||
                     texto.includes("sistemas") ||
@@ -482,12 +498,12 @@
 
                 if (texto.includes("hola") || texto.includes("buenas")) {
                     return {
-                        respuesta: "¡Hola! Pregúntame por Sobre mí, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
+                        respuesta: "¡Hola! Pregúntame por Sobre mí, Formación Técnica, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
                     };
                 }
 
                 return {
-                    respuesta: "Gracias por tu mensaje. Pregúntame por Sobre mí, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
+                    respuesta: "Gracias por tu mensaje. Pregúntame por Sobre mí, Formación Técnica, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
                 };
             }
 
