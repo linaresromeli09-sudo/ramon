@@ -5,6 +5,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>RAMON IGNACIO LINARES RIVERO</title>
         <style>
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                margin: 0;
+                font-family: system-ui, -apple-system, sans-serif;
+                background-color: #0b0e17;
+                color: #ffffff;
+            }
+
             .foto-marco {
                 border: 4px solid #1538fff5; 
                 border-radius: 20px;        
@@ -22,6 +33,7 @@
                 padding: 25px; /* Espacio interior */
                 max-width: 650px;
                 margin: 0 auto; /* Centra las cajas horizontalmente */
+                scroll-margin-top: 40px;
             }
 
             .caja-sombra p {
@@ -64,6 +76,164 @@
                 box-shadow: 0px 0px 25px rgba(21, 56, 255, 0.7);
                 transform: scale(1.02);
             }
+
+            /* Botón flotante para abrir el chat */
+            #chat-btn {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                padding: 14px 22px;
+                border: none;
+                border-radius: 50px;
+                background-color: #1538ff;
+                color: #ffffff;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                box-shadow: 0 8px 24px rgba(21, 56, 255, 0.45);
+                transition: transform 0.2s ease, background-color 0.2s ease;
+                z-index: 1000;
+            }
+
+            #chat-btn:hover {
+                background-color: #2949ff;
+                transform: translateY(-2px);
+            }
+
+            /* Ventana del chatbot */
+            #chat-window {
+                position: fixed;
+                bottom: 88px;
+                right: 24px;
+                width: 340px;
+                max-width: calc(100vw - 48px);
+                height: 440px;
+                display: flex;
+                flex-direction: column;
+                background: rgba(18, 22, 36, 0.94);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 18px;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+                overflow: hidden;
+                z-index: 1000;
+            }
+
+            #chat-window[hidden] {
+                display: none;
+            }
+
+            /* Cabecera */
+            .chat-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px 18px;
+                background: rgba(21, 56, 255, 0.22);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                font-weight: 600;
+            }
+
+            #close-chat {
+                background: none;
+                border: none;
+                color: #cbd5e1;
+                font-size: 18px;
+                cursor: pointer;
+            }
+
+            #close-chat:hover {
+                color: #ffffff;
+            }
+
+            /* Área de mensajes */
+            #chat-messages {
+                flex: 1;
+                padding: 16px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .msg {
+                max-width: 82%;
+                padding: 10px 14px;
+                border-radius: 14px;
+                font-size: 14px;
+                line-height: 1.4;
+                word-wrap: break-word;
+            }
+
+            .msg.bot {
+                align-self: flex-start;
+                background-color: rgba(255, 255, 255, 0.08);
+                color: #f1f5f9;
+                border-bottom-left-radius: 4px;
+            }
+
+            .msg.user {
+                align-self: flex-end;
+                background-color: #1538ff;
+                color: #ffffff;
+                border-bottom-right-radius: 4px;
+            }
+
+            /* Botón dentro de la respuesta del bot */
+            .chat-action-btn {
+                display: inline-block;
+                margin-top: 8px;
+                padding: 8px 14px;
+                border-radius: 10px;
+                background-color: #1538ff;
+                color: #ffffff;
+                text-decoration: none;
+                font-size: 13px;
+                font-weight: 600;
+                transition: background-color 0.2s ease;
+            }
+
+            .chat-action-btn:hover {
+                background-color: #2949ff;
+            }
+
+            /* Formulario de entrada */
+            #chat-form {
+                display: flex;
+                padding: 10px;
+                gap: 8px;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(11, 14, 23, 0.6);
+            }
+
+            #chat-input {
+                flex: 1;
+                padding: 10px 12px;
+                border: 1px solid rgba(255, 255, 255, 0.15);
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.05);
+                color: #ffffff;
+                font-size: 14px;
+                outline: none;
+            }
+
+            #chat-input:focus {
+                border-color: #1538ff;
+            }
+
+            #chat-form button {
+                padding: 0 16px;
+                border: none;
+                border-radius: 10px;
+                background-color: #1538ff;
+                color: #ffffff;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            #chat-form button:hover {
+                background-color: #2949ff;
+            }
         </style>
     </head>
     
@@ -82,7 +252,7 @@
             </h2>
 
             <!-- Párrafo de presentación personal -->
-            <div class="caja-sombra">
+            <div id="sobre-mi" class="caja-sombra">
                 <p>
                     Mi nombre es Ramon Ignacio Linares Rivero. Me considero una persona proactiva, observadora y autodidacta, siempre dispuesta a aprender cosas nuevas por cuenta propia. Me caracterizo por tener mucha paciencia, buena capacidad de escucha y una comunicación fluida, lo que me permite adaptarme fácilmente a diferentes situaciones, colaborar en equipo y resolver problemas de forma práctica e ingeniosa.
                 </p>
@@ -121,7 +291,7 @@
 
         <!-- Sección Análisis y Diseño de Sistemas -->
         <h1 style="color:#1538fff5; text-align: center; font-size: 30px;">Análisis y Diseño de Sistemas</h1>
-        <div class="caja-sombra">
+        <div id="sistemas" class="caja-sombra">
             <p>
                 En esta rama me encuentro actualmente fortaleciendo mis conocimientos, desarrollando activamente mi pensamiento analítico y adquiriendo las bases para la planificación y el modelado de bases de datos, diagramas de flujo y estructuras de software orientadas a las necesidades del usuario.
             </p>
@@ -131,7 +301,7 @@
         
         <!-- Sección Fútbol -->
         <h1 style="color:#1538fff5; text-align: center; font-size: 30px;">Fútbol</h1>
-        <div class="caja-sombra">
+        <div id="futbol" class="caja-sombra">
             <p>
                 En líneas generales me considero una persona buena en el fútbol ya que nunca llegué a participar en un equipo profesional. No tengo una posición establecida, pero a pesar de esto sé que puedo jugar en cualquier posición que sea necesaria.
             </p>
@@ -141,7 +311,7 @@
          
         <!-- Sección Voleibol -->
         <h1 style="color:#1538fff5; text-align: center; font-size: 30px;">Voleibol</h1>
-        <div class="caja-sombra">
+        <div id="voleibol" class="caja-sombra">
             <p>
                 Al igual que con el fútbol, nunca llegué a ser parte de un equipo profesional de este deporte, pero igual me desempeño bastante en dos posiciones en específico que vendrían siendo central y opuesto, ya que en las otras no soy muy bueno que digamos.
             </p>
@@ -151,22 +321,189 @@
          
         <!-- Sección Atención al Cliente -->
         <h1 style="color:#1538fff5; text-align: center; font-size: 30px;">Atención al Cliente</h1>
-        <div class="caja-sombra">
+        <div id="atencion-cliente" class="caja-sombra">
             <p>
                 Cabe recalcar que coloco la atención al cliente como una cosa en la que me desempeño porque, aunque no lo crean, todo el mundo no tiene el don de la paciencia ni el don del discurso, cosas que en mi opinión son virtudes fundamentales que se deben tener para el ámbito de atención al cliente. Esas son dos virtudes que no todo el mundo posee ya que, como digo, la atención al cliente es un arte que no todo el mundo logra dominar.
             </p>
         </div>
         
         <br><br><br>
-  
-  
-  
-    <footer>
-      <p style="color:#1538fff5; text-align: center;">&copy; 2026 Ramon Linares — <span> Diseño Original </span> </p>
-    </footer>
-    
-    </body>
-    
-    
-</html>
 
+        <footer>
+            <p style="color:#1538fff5; text-align: center;">&copy; 2026 Ramon Linares — <span> Diseño Original </span> </p>
+        </footer>
+
+        <!-- Botón para abrir/cerrar -->
+        <button id="chat-btn" aria-label="Abrir chat">💬 Chat</button>
+
+        <!-- Ventana del chat -->
+        <div id="chat-window" hidden>
+            <div class="chat-header">
+                <span>Asistente Virtual</span>
+                <button id="close-chat" aria-label="Cerrar chat">✕</button>
+            </div>
+
+            <div id="chat-messages"></div>
+
+            <form id="chat-form">
+                <input
+                    type="text"
+                    id="chat-input"
+                    placeholder="Escribe un mensaje..."
+                    autocomplete="off"
+                    required
+                />
+                <button type="submit">Enviar</button>
+            </form>
+        </div>
+
+        <script>
+            const chatBtn = document.getElementById("chat-btn");
+            const closeChat = document.getElementById("close-chat");
+            const chatWindow = document.getElementById("chat-window");
+            const chatForm = document.getElementById("chat-form");
+            const chatInput = document.getElementById("chat-input");
+            const chatMessages = document.getElementById("chat-messages");
+
+            let yaSaludo = false;
+
+            function agregarMensaje(texto, remitente, boton = null) {
+                const div = document.createElement("div");
+                div.classList.add("msg", remitente);
+
+                const p = document.createElement("div");
+                p.textContent = texto;
+                div.appendChild(p);
+
+                if (boton) {
+                    const enlace = document.createElement("a");
+                    enlace.href = boton.href;
+                    enlace.textContent = boton.texto;
+                    enlace.classList.add("chat-action-btn");
+
+                    enlace.addEventListener("click", () => {
+                        chatWindow.hidden = true;
+                    });
+
+                    div.appendChild(enlace);
+                }
+
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            chatBtn.addEventListener("click", () => {
+                chatWindow.hidden = !chatWindow.hidden;
+
+                if (!chatWindow.hidden && !yaSaludo) {
+                    agregarMensaje("¡Bienvenido! ¿En qué te puedo ayudar?", "bot");
+                    yaSaludo = true;
+                }
+
+                if (!chatWindow.hidden) {
+                    chatInput.focus();
+                }
+            });
+
+            closeChat.addEventListener("click", () => {
+                chatWindow.hidden = true;
+            });
+
+            function generarRespuesta(mensaje) {
+                const texto = mensaje
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
+
+                if (
+                    texto.includes("sobre mi") ||
+                    texto.includes("quien eres") ||
+                    texto.includes("quien es") ||
+                    texto.includes("ramon") ||
+                    texto.includes("perfil")
+                ) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al apartado Sobre mí:",
+                        boton: {
+                            texto: "Ir a Sobre mí →",
+                            href: "#sobre-mi"
+                        }
+                    };
+                }
+
+                if (
+                    texto.includes("analisis") ||
+                    texto.includes("alisis") ||
+                    texto.includes("sistemas") ||
+                    texto.includes("sistema")
+                ) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al párrafo de Análisis y Diseño de Sistemas:",
+                        boton: {
+                            texto: "Ir a Análisis y Diseño de Sistemas →",
+                            href: "#sistemas"
+                        }
+                    };
+                }
+
+                if (texto.includes("futbol")) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al párrafo de fútbol:",
+                        boton: {
+                            texto: "Ir al párrafo de Fútbol →",
+                            href: "#futbol"
+                        }
+                    };
+                }
+
+                if (texto.includes("voleibol") || texto.includes("voley")) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al párrafo de voleibol:",
+                        boton: {
+                            texto: "Ir al párrafo de Voleibol →",
+                            href: "#voleibol"
+                        }
+                    };
+                }
+
+                if (
+                    texto.includes("atencion") ||
+                    texto.includes("cliente") ||
+                    texto.includes("clientes")
+                ) {
+                    return {
+                        respuesta: "Aquí tienes el acceso directo al párrafo de Atención al Cliente:",
+                        boton: {
+                            texto: "Ir a Atención al Cliente →",
+                            href: "#atencion-cliente"
+                        }
+                    };
+                }
+
+                if (texto.includes("hola") || texto.includes("buenas")) {
+                    return {
+                        respuesta: "¡Hola! Pregúntame por Sobre mí, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
+                    };
+                }
+
+                return {
+                    respuesta: "Gracias por tu mensaje. Pregúntame por Sobre mí, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
+                };
+            }
+
+            chatForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const textoUsuario = chatInput.value.trim();
+                if (!textoUsuario) return;
+
+                agregarMensaje(textoUsuario, "user");
+                chatInput.value = "";
+
+                setTimeout(() => {
+                    const data = generarRespuesta(textoUsuario);
+                    agregarMensaje(data.respuesta, "bot", data.boton || null);
+                }, 400);
+            });
+        </script>
+    </body>
+</html>
