@@ -359,12 +359,15 @@
         </div>
 
         <script>
+            const API_URL = "https://ramon-otwx.onrender.com/api/chat";
+
             const chatBtn = document.getElementById("chat-btn");
             const closeChat = document.getElementById("close-chat");
             const chatWindow = document.getElementById("chat-window");
             const chatForm = document.getElementById("chat-form");
             const chatInput = document.getElementById("chat-input");
             const chatMessages = document.getElementById("chat-messages");
+            const submitBtn = chatForm.querySelector("button[type='submit']");
 
             let yaSaludo = false;
 
@@ -391,6 +394,7 @@
 
                 chatMessages.appendChild(div);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
+                return div;
             }
 
             chatBtn.addEventListener("click", () => {
@@ -410,7 +414,7 @@
                 chatWindow.hidden = true;
             });
 
-            function generarRespuesta(mensaje) {
+            function detectarBotonSeccion(mensaje) {
                 const texto = mensaje
                     .toLowerCase()
                     .normalize("NFD")
@@ -420,16 +424,9 @@
                     texto.includes("sobre mi") ||
                     texto.includes("quien eres") ||
                     texto.includes("quien es") ||
-                    texto.includes("ramon") ||
                     texto.includes("perfil")
                 ) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al apartado Sobre mí:",
-                        boton: {
-                            texto: "Ir a Sobre mí →",
-                            href: "#sobre-mi"
-                        }
-                    };
+                    return { texto: "Ir a Sobre mí →", href: "#sobre-mi" };
                 }
 
                 if (
@@ -438,13 +435,7 @@
                     texto.includes("estudios") ||
                     texto.includes("carrera")
                 ) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al apartado Formación Técnica:",
-                        boton: {
-                            texto: "Ir a Formación Técnica →",
-                            href: "#formacion-tecnica"
-                        }
-                    };
+                    return { texto: "Ir a Formación Técnica →", href: "#formacion-tecnica" };
                 }
 
                 if (
@@ -453,33 +444,15 @@
                     texto.includes("sistemas") ||
                     texto.includes("sistema")
                 ) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al párrafo de Análisis y Diseño de Sistemas:",
-                        boton: {
-                            texto: "Ir a Análisis y Diseño de Sistemas →",
-                            href: "#sistemas"
-                        }
-                    };
+                    return { texto: "Ir a Análisis y Diseño de Sistemas →", href: "#sistemas" };
                 }
 
                 if (texto.includes("futbol")) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al párrafo de fútbol:",
-                        boton: {
-                            texto: "Ir al párrafo de Fútbol →",
-                            href: "#futbol"
-                        }
-                    };
+                    return { texto: "Ir al párrafo de Fútbol →", href: "#futbol" };
                 }
 
                 if (texto.includes("voleibol") || texto.includes("voley")) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al párrafo de voleibol:",
-                        boton: {
-                            texto: "Ir al párrafo de Voleibol →",
-                            href: "#voleibol"
-                        }
-                    };
+                    return { texto: "Ir al párrafo de Voleibol →", href: "#voleibol" };
                 }
 
                 if (
@@ -487,38 +460,53 @@
                     texto.includes("cliente") ||
                     texto.includes("clientes")
                 ) {
-                    return {
-                        respuesta: "Aquí tienes el acceso directo al párrafo de Atención al Cliente:",
-                        boton: {
-                            texto: "Ir a Atención al Cliente →",
-                            href: "#atencion-cliente"
-                        }
-                    };
+                    return { texto: "Ir a Atención al Cliente →", href: "#atencion-cliente" };
                 }
 
-                if (texto.includes("hola") || texto.includes("buenas")) {
-                    return {
-                        respuesta: "¡Hola! Pregúntame por Sobre mí, Formación Técnica, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
-                    };
-                }
-
-                return {
-                    respuesta: "Gracias por tu mensaje. Pregúntame por Sobre mí, Formación Técnica, Análisis y Diseño de Sistemas, fútbol, voleibol o atención al cliente."
-                };
+                return null;
             }
 
-            chatForm.addEventListener("submit", (e) => {
+            chatForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const textoUsuario = chatInput.value.trim();
                 if (!textoUsuario) return;
 
                 agregarMensaje(textoUsuario, "user");
                 chatInput.value = "";
+                chatInput.disabled = true;
+                submitBtn.disabled = true;
 
-                setTimeout(() => {
-                    const data = generarRespuesta(textoUsuario);
-                    agregarMensaje(data.respuesta, "bot", data.boton || null);
-                }, 400);
+                const cargandoMsg = agregarMensaje("Escribiendo...", "bot");
+                const botonSeccion = detectarBotonSeccion(textoUsuario);
+
+                try {
+                    const res = await fetch(API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: textoUsuario })
+                    });
+
+                    const data = await res.json();
+                    cargandoMsg.remove();
+
+                    if (!res.ok) {
+                        agregarMensaje(data.reply || "No se pudo obtener respuesta del servidor.", "bot", botonSeccion);
+                        return;
+                    }
+
+                    agregarMensaje(data.reply || "Sin respuesta del modelo.", "bot", botonSeccion);
+                } catch (err) {
+                    cargandoMsg.remove();
+                    agregarMensaje(
+                        "No pude conectar con el servidor ahora mismo (si estuvo inactivo, puede tardar unos segundos en despertar).",
+                        "bot",
+                        botonSeccion
+                    );
+                } finally {
+                    chatInput.disabled = false;
+                    submitBtn.disabled = false;
+                    chatInput.focus();
+                }
             });
         </script>
     </body>
